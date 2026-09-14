@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Mood & Skin Detector</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+/* ===== YOUR ORIGINAL THEME KEPT ===== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    background:#07111f;
+    overflow-x:hidden;
+    color:white;
+    position:relative;
+}
+
+body::before, body::after{
+    content:'';
+    position:fixed;
+    width:600px;
+    height:600px;
+    z-index:-1;
+}
+
+body::before{
+    background:radial-gradient(circle,#00c6ff55,transparent 70%);
+    top:-200px;
+    left:-200px;
+}
+
+body::after{
+    background:radial-gradient(circle,#8a2be255,transparent 70%);
+    bottom:-200px;
+    right:-200px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    padding:30px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    font-family:'Orbitron';
+    font-size:40px;
+    background:linear-gradient(to right,#00c6ff,#8a2be2);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.main{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.card{
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter:blur(18px);
+    border-radius:20px;
+    padding:20px;
+}
+
+video{
+    width:100%;
+    border-radius:15px;
+}
+
+.scan-line{
+    position:absolute;
+    width:100%;
+    height:3px;
+    background:linear-gradient(to right,transparent,#00e5ff,transparent);
+    animation:scan 2s infinite linear;
+}
+
+@keyframes scan{
+    0%{top:0%}
+    100%{top:100%}
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(45deg,#00c6ff,#8a2be2);
+    color:white;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    background:rgba(255,255,255,0.05);
+    border-radius:15px;
+    display:none;
+}
+
+input[type=file]{
+    margin-top:10px;
+    color:white;
+}
+
+.loader{
+    display:none;
+    text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>AI Mood & Skin Detector</h1>
+    </div>
+
+    <div class="main">
+
+        <!-- CAMERA -->
+        <div class="card">
+
+            <h3>Live Camera</h3>
+
+            <div style="position:relative;">
+                <video id="video" autoplay playsinline></video>
+                <div class="scan-line"></div>
+            </div>
+
+            <canvas id="canvas" style="display:none;"></canvas>
+
+            <button class="btn" onclick="captureImage()">
+                Capture & Analyze
+            </button>
+
+        </div>
+
+        <!-- UPLOAD -->
+        <div class="card">
+
+            <h3>Upload Image</h3>
+
+            <input type="file" id="imageInput" accept="image/*">
+
+            <button class="btn" onclick="uploadImage()">
+                Analyze Upload
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- RESULT -->
+    <div class="card result" id="resultBox">
+
+        <h3>Result</h3>
+
+        <p id="mood"></p>
+        <p id="skin"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+// ================= CAMERA =================
+const video = document.getElementById("video");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    video.srcObject = stream;
+})
+.catch(() => alert("Camera error"));
+
+// ================= SEND FUNCTION =================
+function sendToServer(imageData){
+
+    fetch("/camera",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({image:imageData})
+    })
+
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.error){
+            alert(data.error);
+            return;
+        }
+
+        document.getElementById("resultBox").style.display="block";
+
+        document.getElementById("mood").innerHTML =
+        "Mood: " + data.mood + " (" + data.mood_confidence + "%)";
+
+        document.getElementById("skin").innerHTML =
+        "Skin: " + data.skin + " (" + data.skin_confidence + "%)";
+    })
+
+    .catch(err => alert("Server error"));
+}
+
+// ================= CAMERA CAPTURE =================
+function captureImage(){
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if(!video.videoWidth){
+        alert("Camera not ready");
+        return;
+    }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    ctx.drawImage(video,0,0);
+
+    const imageData = canvas.toDataURL("image/jpeg");
+
+    sendToServer(imageData);
+}
+
+// ================= UPLOAD =================
+function uploadImage(){
+
+    const file = document.getElementById("imageInput").files[0];
+
+    if(!file){
+        alert("Select image");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(){
+        sendToServer(reader.result);
+    };
+
+    reader.readAsDataURL(file);
+}
+
+</script>
+
+</body>
+</html>

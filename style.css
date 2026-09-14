@@ -1,0 +1,275 @@
+/* =========================
+   GLOBAL
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#141e30,#243b55);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+    color:white;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.container{
+    width:100%;
+    max-width:1200px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(12px);
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    animation:fadeIn 1s ease;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* =========================
+   TITLE
+========================= */
+
+h1{
+    text-align:center;
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#d8d8d8;
+    margin-bottom:35px;
+}
+
+/* =========================
+   GRID
+========================= */
+
+.main-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:30px;
+}
+
+/* =========================
+   CARD
+========================= */
+
+.card{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;
+    padding:25px;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+/* =========================
+   HEADINGS
+========================= */
+
+h2{
+    margin-bottom:20px;
+    font-size:24px;
+}
+
+h3{
+    margin-top:20px;
+    margin-bottom:10px;
+    color:#00d4ff;
+}
+
+/* =========================
+   UPLOAD BOX
+========================= */
+
+.upload-box{
+    border:2px dashed rgba(255,255,255,0.3);
+    border-radius:15px;
+    padding:30px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.upload-box:hover{
+    background:rgba(255,255,255,0.05);
+}
+
+input[type="file"]{
+    margin-top:15px;
+    color:white;
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+button{
+    margin-top:20px;
+    padding:14px 24px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(45deg,#00c6ff,#0072ff);
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* =========================
+   VIDEO
+========================= */
+
+video{
+    width:100%;
+    border-radius:18px;
+    border:3px solid rgba(255,255,255,0.15);
+}
+
+/* =========================
+   IMAGE
+========================= */
+
+.preview-image,
+img{
+    width:100%;
+    margin-top:20px;
+    border-radius:15px;
+}
+
+/* =========================
+   RESULT BOX
+========================= */
+
+.result-box{
+    margin-top:25px;
+    background:rgba(255,255,255,0.07);
+    border-radius:15px;
+    padding:20px;
+    animation:fadeIn 0.8s ease;
+}
+
+/* =========================
+   BADGES
+========================= */
+
+.badge{
+    display:inline-block;
+    padding:8px 18px;
+    border-radius:50px;
+    margin:10px 0;
+    font-weight:600;
+    background:rgba(0,212,255,0.15);
+    color:#00d4ff;
+}
+
+/* =========================
+   LIST
+========================= */
+
+ul{
+    margin-top:10px;
+    padding-left:20px;
+}
+
+li{
+    margin-bottom:8px;
+}
+
+/* =========================
+   LOADER
+========================= */
+
+.loader{
+    display:none;
+    margin-top:20px;
+    text-align:center;
+}
+
+.loader div{
+    width:18px;
+    height:18px;
+    background:white;
+    border-radius:50%;
+    display:inline-block;
+    animation:bounce 0.6s infinite alternate;
+}
+
+.loader div:nth-child(2){
+    animation-delay:0.2s;
+}
+
+.loader div:nth-child(3){
+    animation-delay:0.4s;
+}
+
+@keyframes bounce{
+    to{
+        transform:translateY(-10px);
+        opacity:0.5;
+    }
+}
+
+/* =========================
+   CAMERA RESULT
+========================= */
+
+#camera-result{
+    margin-top:25px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+    .main-grid{
+        grid-template-columns:1fr;
+    }
+
+    h1{
+        font-size:32px;
+    }
+
+    .container{
+        padding:20px;
+    }
+
+    button{
+        width:100%;
+    }
+}
